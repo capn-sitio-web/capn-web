@@ -124,6 +124,10 @@ const NewsCarousel: React.FC<NewsCarouselProps> = ({ news }) => {
                     variant="contained"
                     sx={{
                       textTransform: "none",
+                      color: "#FFFFFF",
+                      "&:hover": {
+                        color: "#FFFFFF",
+                      },
                     }}
                   >
                     Leer Noticia Completa

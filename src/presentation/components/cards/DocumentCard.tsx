@@ -168,6 +168,10 @@ const DocumentCard = ({
               px: 2,
               py: 0.85,
               fontSize: "0.875rem",
+              color: "#FFFFFF",
+              "&:hover": {
+                color: "#FFFFFF",
+              },
             }}
           >
             Ver certificado
