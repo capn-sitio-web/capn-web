@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link } from "react-router-dom";
-import { Box, Typography, Button, Container } from "@mui/material";
+import { Box, Typography, Button, Container, IconButton } from "@mui/material";
+import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Autoplay } from "swiper/modules";
+import type { Swiper as SwiperInstance } from "swiper";
+import { Pagination, Autoplay } from "swiper/modules";
 import "swiper/swiper-bundle.css";
+import { capnColors } from "../../config/theme";
 
 interface NewsItem {
   id: number;
@@ -19,20 +23,69 @@ interface NewsCarouselProps {
   news: NewsItem[];
 }
 
+const navButtonSx = {
+  position: "absolute",
+  top: "calc(50% - 20px)",
+  transform: "translateY(-50%)",
+  zIndex: 10,
+  width: 44,
+  height: 44,
+  bgcolor: capnColors.surface,
+  color: capnColors.primary,
+  border: `1px solid ${capnColors.border}`,
+  boxShadow: "0 4px 14px rgba(15, 23, 42, 0.14)",
+  "&:hover": {
+    bgcolor: capnColors.primaryLight,
+    color: capnColors.primaryDark,
+  },
+} as const;
+
 const NewsCarousel: React.FC<NewsCarouselProps> = ({ news }) => {
+  const swiperRef = useRef<SwiperInstance | null>(null);
+
   if (news.length === 0) return null;
+
   return (
     <Box sx={{ py: 6 }}>
       <Container>
-        <Swiper
-          modules={[Navigation, Pagination, Autoplay]}
-          //navigation // muestra el boton de atras y adelante
-          pagination={{ clickable: true }}
-          autoplay={{ delay: 7000, disableOnInteraction: false }}
-          loop={news.length > 1}
-          autoHeight={true} // cada slide toma su propia altura
-          style={{ paddingBottom: "40px" }}
-        >
+        <Box sx={{ position: "relative" }}>
+          {news.length > 1 ? (
+            <>
+              <IconButton
+                aria-label="Noticia anterior"
+                onClick={() => swiperRef.current?.slidePrev()}
+                sx={{
+                  ...navButtonSx,
+                  left: { xs: 8, md: -22 },
+                }}
+              >
+                <ChevronLeftRoundedIcon fontSize="medium" />
+              </IconButton>
+
+              <IconButton
+                aria-label="Siguiente noticia"
+                onClick={() => swiperRef.current?.slideNext()}
+                sx={{
+                  ...navButtonSx,
+                  right: { xs: 8, md: -22 },
+                }}
+              >
+                <ChevronRightRoundedIcon fontSize="medium" />
+              </IconButton>
+            </>
+          ) : null}
+
+          <Swiper
+            modules={[Pagination, Autoplay]}
+            onSwiper={(swiper) => {
+              swiperRef.current = swiper;
+            }}
+            pagination={{ clickable: true }}
+            autoplay={{ delay: 7000, disableOnInteraction: false }}
+            loop={news.length > 1}
+            autoHeight={true}
+            style={{ paddingBottom: "40px" }}
+          >
           {news.map((item) => (
             <SwiperSlide key={item.id}>
               <Box
@@ -92,7 +145,8 @@ const NewsCarousel: React.FC<NewsCarouselProps> = ({ news }) => {
               </Box>
             </SwiperSlide>
           ))}
-        </Swiper>
+          </Swiper>
+        </Box>
       </Container>
     </Box>
   );
