@@ -5,22 +5,27 @@ import PageTabs, { type PageTabItem } from "../../../../components/PageTabs";
 import FeedbackSnackbar, { type FeedbackState } from "../../../../components/FeedbackSnackbar";
 // Tabs
 import AccreditationBannerTab, { type AccreditationBannerTabHandle } from "../tabs/AccreditationBannerTab";
+import SectionDocumentsTab, { type SectionDocumentsTabHandle } from "../../../../components/sectionDocuments/SectionDocumentsTab";
 import QualitySystemTab, { type QualitySystemTabHandle } from "../tabs/QualitySystemTab";
 // Types
 import type { AccreditationBanner, AccreditationQualitySystem } from "../../domain/accreditation.types";
+import type { SectionDocumentsData } from "../../../../components/sectionDocuments/sectionDocuments.types";
 // Services
 import { accreditationBannerService } from "../../data/accreditationBanner.service";
+import { accreditationCertificatesService } from "../../data/accreditationCertificates.service";
 import { accreditationQualitySystemService } from "../../data/accreditationQualitySystem.service";
 
-type AccreditationTabKey = "banner" | "sistemaCalidad";
+type AccreditationTabKey = "banner" | "certificados" | "sistemaCalidad";
 const ACCREDITATION_TABS: PageTabItem<AccreditationTabKey>[] = [
   { value: "banner", label: "Portada" },
+  { value: "certificados", label: "Certificados" },
   { value: "sistemaCalidad", label: "Sistema de Calidad" },
 ];
 
 export default function AccreditationManagementPage() {
   const [tab, setTab] = useState<AccreditationTabKey>("banner");
   const [hasChanges, setHasChanges] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Mensajes globales
   const [feedback, setFeedback] = useState<FeedbackState | null>(null);
@@ -57,12 +62,20 @@ export default function AccreditationManagementPage() {
     ],
   });
 
+  const [savedCertificates, setSavedCertificates] = useState<SectionDocumentsData>({
+    seccionId: null,
+    sectionTitle: "",
+    documents: [],
+  });
+
   // Estados de carga por sección
   const [loadingBanner, setLoadingBanner] = useState(true);
+  const [loadingCertificates, setLoadingCertificates] = useState(true);
   const [loadingQualitySystem, setLoadingQualitySystem] = useState(true);
 
   // ref para ejecutar submit() desde el botón del header
   const bannerRef = useRef<AccreditationBannerTabHandle | null>(null);
+  const certificatesRef = useRef<SectionDocumentsTabHandle | null>(null);
   const qualitySystemRef = useRef<QualitySystemTabHandle | null>(null);
   
   const cargarBanner = useCallback(async () => {
@@ -74,6 +87,18 @@ export default function AccreditationManagementPage() {
       console.error("Error al obtener banner:", error);
     } finally {
       setLoadingBanner(false);
+    }
+  }, []);
+
+  const cargarCertificados = useCallback(async () => {
+    try {
+      setLoadingCertificates(true);
+      const response = await accreditationCertificatesService.obtenerDocumentos();
+      setSavedCertificates(response);
+    } catch (error) {
+      console.error("Error al obtener certificados:", error);
+    } finally {
+      setLoadingCertificates(false);
     }
   }, []);
 
@@ -91,11 +116,13 @@ export default function AccreditationManagementPage() {
 
   useEffect(() => {
     cargarBanner();
+    cargarCertificados();
     cargarSistemaCalidad();
-  }, [cargarBanner, cargarSistemaCalidad]);
+  }, [cargarBanner, cargarCertificados, cargarSistemaCalidad]);
 
   const handleSave = useCallback(async () => {
     if (tab === "banner") return (await bannerRef.current?.submit()) ?? false;
+    if (tab === "certificados") return (await certificatesRef.current?.submit()) ?? false;
     if (tab === "sistemaCalidad") return (await qualitySystemRef.current?.submit()) ?? false;
     return false;
   }, [tab]);
@@ -118,22 +145,27 @@ export default function AccreditationManagementPage() {
 
   // Wrapper general para mostrar mensaje de exito
   const handleSaveWithFeedback = useCallback(async () => {
-    const savedOk = await handleSave();
-    if (savedOk) {
-      showFeedback({
-        message: "Los cambios se guardaron correctamente.",
-        severity: "success",
-      });
-      return;
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const savedOk = await handleSave();
+      if (savedOk) {
+        showFeedback({
+          message: "Los cambios se guardaron correctamente.",
+          severity: "success",
+        });
+      }
+    } finally {
+      setIsSaving(false);
     }
-  }, [handleSave, showFeedback]);
+  }, [handleSave, isSaving, showFeedback]);
 
   return (
     <Box>
       <PageHeader
         title="Gestión de Acreditación"
         subtitle="Administra el contenido de la página Acreditación"
-        disableSave={!hasChanges}
+        disableSave={!hasChanges || isSaving}
         onSave={handleSaveWithFeedback}
       />
 
@@ -159,6 +191,25 @@ export default function AccreditationManagementPage() {
                 onCommitSave={async (nextSaved) => {
                   const updated = await accreditationBannerService.actualizarBanner(nextSaved);
                   setSavedBanner(updated);
+                  setHasChanges(false);
+                }}
+              />
+            )
+          ) : null}
+          {/* Certificados */}
+          {tab === "certificados" ? (
+            loadingCertificates ? (
+              <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+                <CircularProgress />
+              </Box>
+            ) : (
+              <SectionDocumentsTab
+                ref={certificatesRef}
+                initialValue={savedCertificates}
+                onChanges={setHasChanges}
+                onCommitSave={async (nextSaved) => {
+                  const updated = await accreditationCertificatesService.actualizarDocumentos(nextSaved);
+                  setSavedCertificates(updated);
                   setHasChanges(false);
                 }}
               />

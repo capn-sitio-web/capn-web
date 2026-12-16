@@ -4,9 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../app/routes";
 import accreditationHero from "../../assets/page-headers/accreditation.jpg";
 import PageHeader from "../components/containers/PageHeader";
+import DocumentsSection from "../components/sections/DocumentsSection";
 import GridSection from "../components/containers/GridSection";
 import CallToActionSection from "../components/containers/CallToActionSection";
 import FlatIconCard from "../components/cards/FlatIconCard";
+import { capnColors } from "../config/theme";
 import { useAccreditationPage } from "../services/accreditation/useAccreditationPage";
 
 const AccreditationPage = () => {
@@ -32,6 +34,14 @@ const AccreditationPage = () => {
           title={data.banner.title}
           subtitle={data.banner.subtitle}
           backgroundImage={data.banner.image || accreditationHero}
+        />
+      )}
+      {/* Sección: Acreditación y reconocimiento oficial */}
+      {data.certificados && (
+        <DocumentsSection
+          title={data.certificados.title}
+          items={data.certificados.items}
+          backgroundColor={capnColors.surface}
         />
       )}
       {/* Sección: Nuestro Sistema de Calidad */}
