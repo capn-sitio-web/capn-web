@@ -1,7 +1,6 @@
 import React from "react";
 import { Box, Container, Grid, Typography } from "@mui/material";
 import FlatIconCard from "../cards/FlatIconCard";
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
 
 interface InfoItem {
   icon: React.ReactNode;
@@ -41,29 +40,20 @@ const LocationSection: React.FC<LocationSectionProps> = ({
 
         {/* Mapa */}
         <Box
+          component="iframe"
+          title="Ubicación en Google Maps"
+          src={`https://maps.google.com/maps?q=${latitud},${longitud}&hl=es&z=17&output=embed`}
           sx={{
             width: "100%",
             height: 400,
             borderRadius: 2,
             mb: 4,
-            overflow: "hidden",
             border: "1px solid",
             borderColor: "divider",
           }}
-        >
-          <MapContainer
-            center={[latitud, longitud]}
-            zoom={17}
-            style={{ height: "100%", width: "100%" }}
-            scrollWheelZoom={false}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <Marker position={[latitud, longitud]} />
-          </MapContainer>
-        </Box>
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
 
         {/* Info cards */}
         {infoItems && (

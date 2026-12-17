@@ -26,24 +26,6 @@ import type { ContactInfo, ContactSocialLink, ContactSocialType } from "../../do
 import { contactInfoValidation } from "../../domain/contactInfo.validation";
 import { hasContactInfoChanges } from "../../domain/contactChangeDetection";
 
-// imports Leaflet
-import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
-import L from "leaflet";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
-
-delete (
-  L.Icon.Default.prototype as L.Icon.Default & {
-    _getIconUrl?: () => string;
-  }
-)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconUrl: markerIcon,
-  iconRetinaUrl: markerIcon2x,
-  shadowUrl: markerShadow,
-});
-
 const numberInputSx = {
   "& input[type=number]": {
     MozAppearance: "textfield",
@@ -101,40 +83,8 @@ function mapZodIssuesToErrors(issues: ZodIssue[]): ContactInfoErrors {
   return errors;
 }
 
-// Leaflet -> para manejar clics y eventos de arrastre en el marcador del mapa
-function LocationMarker({ position, setPosition }: {
-  position: [number, number];
-  setPosition: (pos: [number, number]) => void;
-}) {
-  const map = useMap();
-  useMapEvents({
-    click(e) {
-      setPosition([e.latlng.lat, e.latlng.lng]);
-      map.flyTo(e.latlng, map.getZoom());
-    },
-  });
-  return (
-    <Marker
-      position={position}
-      draggable={true}
-      eventHandlers={{
-        dragend(e) {
-          const marker = e.target;
-          const pos = marker.getLatLng();
-          setPosition([pos.lat, pos.lng]);
-        },
-      }}
-    />
-  );
-}
-
-// Leaflet -> para centrar el mapa cuando cambian las coordenadas
-function ChangeMapCenter({ center }: { center: [number, number] }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, map.getZoom());
-  }, [center, map]);
-  return null;
+function buildGoogleMapsEmbedUrl(latitud: number, longitud: number): string {
+  return `https://maps.google.com/maps?q=${latitud},${longitud}&hl=es&z=17&output=embed`;
 }
 
 const ContactInfoTab = forwardRef<ContactInfoTabHandle, Props>(
@@ -490,7 +440,7 @@ const ContactInfoTab = forwardRef<ContactInfoTabHandle, Props>(
         <Stack spacing={0.5}>
           <Typography fontWeight={700}>Configuración del Mapa</Typography>
           <Typography variant="body2" color="text.secondary">
-            Haz clic en cualquier parte del mapa o arrastra el marcador para establecer la ubicación exacta.
+            Ingresa las coordenadas (latitud y longitud) para ubicar el punto en Google Maps.
           </Typography>
         </Stack>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
@@ -523,25 +473,19 @@ const ContactInfoTab = forwardRef<ContactInfoTabHandle, Props>(
         </Box>
 
         <Box sx={{ mt: 2, height: 350, width: "100%", borderRadius: 2, overflow: "hidden", border: "1px solid", borderColor: "divider", mb: 3 }}>
-          {data.latitud !== undefined && data.longitud !== undefined ? (
-            <MapContainer
-              center={[data.latitud || -17.3934375, data.longitud || -66.1485625]}
-              zoom={17}
-              style={{ height: "100%", width: "100%" }}
-            >
-              <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-              <LocationMarker
-                position={[data.latitud || -17.3934375, data.longitud || -66.1485625]}
-                setPosition={([lat, lng]) => {
-                  setData((prev) => ({ ...prev, latitud: lat, longitud: lng }));
-                  cleanErrors();
-                }}
-              />
-              <ChangeMapCenter center={[data.latitud || -17.3934375, data.longitud || -66.1485625]} />
-            </MapContainer>
+          {Number.isFinite(data.latitud) && Number.isFinite(data.longitud) ? (
+            <Box
+              component="iframe"
+              title="Vista previa de ubicación en Google Maps"
+              src={buildGoogleMapsEmbedUrl(data.latitud, data.longitud)}
+              sx={{
+                width: "100%",
+                height: "100%",
+                border: 0,
+              }}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           ) : (
             <Box
               sx={{
@@ -551,7 +495,7 @@ const ContactInfoTab = forwardRef<ContactInfoTabHandle, Props>(
                 color: "text.secondary",
               }}
             >
-              Cargando mapa...
+              Ingresa coordenadas válidas para visualizar el mapa.
             </Box>
           )}
         </Box>
