@@ -13,7 +13,7 @@ export default function StatCard({ item, rightIcon }: Props) {
 
   return (
     <Card variant="outlined" sx={{ borderRadius: 3, height: "100%" }}>
-      <CardContent sx={{ "&:last-child": { pb: 2 } }}>
+      <CardContent sx={{ p: 3, "&:last-child": { pb: 3 } }}>
         <Box sx={{ display: "flex", gap: 2 }}>
           <Box sx={{ flex: 1 }}>
             <Typography variant="body2" color="text.secondary">

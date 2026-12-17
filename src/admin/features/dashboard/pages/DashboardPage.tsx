@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Box, Grid, CircularProgress, Typography, Snackbar, Alert } from "@mui/material";
 import {
   VisibilityOutlined,
-  MailOutlineRounded,
+  // MailOutlineRounded,
   PeopleAltOutlined,
 } from "@mui/icons-material";
 import DashboardHeader from "../components/DashboardHeader";
@@ -16,7 +16,7 @@ import ConfirmCleanDialog from "../components/ConfirmCleanDialog";
 
 const kpiIconById: Record<string, React.ReactNode> = {
   visitas: <VisibilityOutlined fontSize="small" />,
-  formularios: <MailOutlineRounded fontSize="small" />,
+  // formularios: <MailOutlineRounded fontSize="small" />,
   visitantesUnicos: <PeopleAltOutlined fontSize="small" />,
 };
 
@@ -93,11 +93,13 @@ export default function DashboardPage() {
       />
       {/* KPIs */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
-        {data.kpis.map((kpi) => (
-          <Grid item key={kpi.id} xs={12} sm={6} lg={4}>
-            <StatCard item={kpi} rightIcon={kpiIconById[kpi.id]} />
-          </Grid>
-        ))}
+        {data.kpis
+          .filter((kpi) => kpi.id !== "formularios")
+          .map((kpi) => (
+            <Grid item key={kpi.id} xs={12} sm={6} lg={6}>
+              <StatCard item={kpi} rightIcon={kpiIconById[kpi.id]} />
+            </Grid>
+          ))}
       </Grid>
       {/* Tráfico + Más visitadas */}
       <Grid container spacing={2} sx={{ mb: 2 }}>
